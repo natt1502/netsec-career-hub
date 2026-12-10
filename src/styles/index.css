@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="light"] {
+  --bg: #f7f8f6;
+  --surface: #ffffff;
+  --surface-subtle: #f1f3f5;
+  --fg: #18181b;
+  --muted: #52525b;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #eff6ff;
+  --clean-bg: #ecfdf5;
+  --clean-fg: #047857;
+  --clean-border: #a7f3d0;
+  --warn-bg: #fffbeb;
+  --warn-fg: #b45309;
+  --warn-border: #fde68a;
+  --high-bg: #fef2f2;
+  --high-fg: #b91c1c;
+  --high-border: #fecaca;
+}
+
+[data-theme="dark"] {
+  --bg: #0b0f17;
+  --surface: #121826;
+  --surface-subtle: #1a2234;
+  --fg: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #243044;
+  --border-strong: #334155;
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --clean-bg: rgba(16, 185, 129, 0.14);
+  --clean-fg: #34d399;
+  --clean-border: rgba(52, 211, 153, 0.32);
+  --warn-bg: rgba(245, 158, 11, 0.14);
+  --warn-fg: #fbbf24;
+  --warn-border: rgba(251, 191, 36, 0.32);
+  --high-bg: rgba(239, 68, 68, 0.14);
+  --high-fg: #f87171;
+  --high-border: rgba(248, 113, 113, 0.35);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.mark-hl {
+  background-color: #fde68a;
+  color: #18181b;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only-sheet {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "netsec-career-hub",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Unified Local-First Network Engineering & SOC Career Hub (Portfolio, Real Tool Demos, Learning Apps, Work Playbooks, VLSM & Incident Workbench, Interview & ATS CV)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "bundle": "node scripts/bundle-ecosystem.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.7",
+    "@types/react": "^19.1.4",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^4.4.1",
+    "jsdom": "^26.1.0",
+    "tailwindcss": "^4.1.7",
+    "typescript": "~5.8.3",
+    "vitest": "^3.1.3"
+  }
+}
