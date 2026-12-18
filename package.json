@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "wasm:build": "node scripts/build-wasm.mjs",
     "bundle": "node scripts/bundle-ecosystem.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

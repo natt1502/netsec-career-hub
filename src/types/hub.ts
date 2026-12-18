@@ -6,7 +6,19 @@ export type TabId =
   | 'interview'
   | 'cv';
 
+export type WorkbenchMode = 'analyzer' | 'vlsm' | 'incident';
+
+export type SamplePresetId =
+  | 'pcap-attack'
+  | 'pcap-cleartext'
+  | 'pcap-normal'
+  | 'log-web'
+  | 'log-ssh'
+  | 'log-normal';
+
 export type ThemeMode = 'light' | 'dark';
+
+export type PaletteId = 'emerald' | 'copper' | 'teal' | 'cobalt';
 
 export type RoleTrack = 'all' | 'soc' | 'netops' | 'sysadmin';
 
@@ -14,6 +26,10 @@ export interface ToolShowcase {
   id: 'packet-guard' | 'log-guard' | 'net-diag';
   name: string;
   tagline: string;
+  plainSummary: string;
+  webCapabilityLabel: string;
+  targetWorkbenchMode: WorkbenchMode;
+  samplePresetId?: SamplePresetId;
   layerScope: string;
   localPath: string;
   demoPath: string;
@@ -26,6 +42,7 @@ export interface ToolShowcase {
 export interface KnowledgeAppItem {
   id: 'vlu-pathfinder' | 'netsec-atlas' | 'infraops-fieldbook';
   name: string;
+  whenToChooseBadge: string;
   audience: string;
   summary: string;
   appPath: string;
@@ -134,6 +151,7 @@ export interface CvProfile {
 export interface HubState {
   schemaVersion: 1;
   theme: ThemeMode;
+  palette: PaletteId;
   completedChecklistIds: string[];
   completedPlaybookStepKeys: string[];
   masteredQuestionIds: string[];

@@ -7,8 +7,8 @@ import { OverviewTab } from './components/OverviewTab';
 import { PlaybooksTab } from './components/PlaybooksTab';
 import { WorkbenchTab } from './components/WorkbenchTab';
 import { READINESS_CHECKLIST } from './data/ecosystemData';
-import { loadHubState, saveHubState } from './lib/storage';
-import type { CvProfile, HubState, IncidentDraft, TabId } from './types/hub';
+import { exportHubStateJson, importHubStateJson, loadHubState, saveHubState } from './lib/storage';
+import type { CvProfile, HubState, IncidentDraft, SamplePresetId, TabId, WorkbenchMode } from './types/hub';
 
 const VALID_TABS: TabId[] = ['overview', 'playbooks', 'workbench', 'cheatsheet', 'interview', 'cv'];
 
@@ -25,9 +25,12 @@ function toggleListItem(list: string[], id: string): string[] {
 export function App() {
   const [state, setState] = useState<HubState>(() => loadHubState());
   const [activeTab, setActiveTab] = useState<TabId>(() => readTabFromHash());
+  const [workbenchMode, setWorkbenchMode] = useState<WorkbenchMode>('analyzer');
+  const [pendingPreset, setPendingPreset] = useState<SamplePresetId | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', state.theme);
+    document.documentElement.setAttribute('data-palette', state.palette);
     saveHubState(state);
   }, [state]);
 
@@ -82,6 +85,38 @@ export function App() {
     setState((prev) => ({ ...prev, cvProfile }));
   };
 
+  const handleOpenWorkbench = (mode: WorkbenchMode, preset?: SamplePresetId) => {
+    setWorkbenchMode(mode);
+    setPendingPreset(preset ?? null);
+    handleSelectTab('workbench');
+  };
+
+  const handleCreateIncidentFromDraft = (draft: IncidentDraft) => {
+    setState((prev) => ({ ...prev, incidentDraft: draft }));
+    setWorkbenchMode('incident');
+    handleSelectTab('workbench');
+  };
+
+  const handleExportBackup = () => {
+    const json = exportHubStateJson(state);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `netsec-hub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportBackup = (rawJson: string): { ok: boolean; error?: string } => {
+    const res = importHubStateJson(rawJson);
+    if (res.ok) {
+      setState(res.state);
+      return { ok: true };
+    }
+    return { ok: false, error: res.error };
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       <HeaderNav
@@ -91,6 +126,8 @@ export function App() {
         onToggleTheme={() =>
           setState((prev) => ({ ...prev, theme: prev.theme === 'light' ? 'dark' : 'light' }))
         }
+        palette={state.palette}
+        onSelectPalette={(palette) => setState((prev) => ({ ...prev, palette }))}
         readinessDone={state.completedChecklistIds.length}
         readinessTotal={READINESS_CHECKLIST.length}
       />
@@ -101,6 +138,9 @@ export function App() {
             completedChecklistIds={state.completedChecklistIds}
             onToggleChecklist={handleToggleChecklist}
             onNavigateTab={handleSelectTab}
+            onOpenWorkbench={handleOpenWorkbench}
+            onExportBackup={handleExportBackup}
+            onImportBackup={handleImportBackup}
           />
         )}
         {activeTab === 'playbooks' && (
@@ -108,10 +148,15 @@ export function App() {
             completedStepKeys={state.completedPlaybookStepKeys}
             onToggleStep={handleTogglePlaybookStep}
             onResetPlaybook={handleResetPlaybook}
+            onCreateIncidentFromPlaybook={handleCreateIncidentFromDraft}
           />
         )}
         {activeTab === 'workbench' && (
           <WorkbenchTab
+            mode={workbenchMode}
+            onChangeMode={setWorkbenchMode}
+            initialPreset={pendingPreset}
+            onPresetConsumed={() => setPendingPreset(null)}
             incidentDraft={state.incidentDraft}
             onChangeIncidentDraft={handleChangeIncidentDraft}
           />

@@ -1,10 +1,31 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { buildCvMarkdown, buildGithubProfileReadme } from '../src/lib/cvTemplates';
 import { buildIncidentReportMarkdown } from '../src/lib/incidentMarkdown';
-import { DEFAULT_CV_PROFILE, DEFAULT_INCIDENT_DRAFT, HUB_STORAGE_KEY, loadHubState } from '../src/lib/storage';
+import {
+  DEFAULT_CV_PROFILE,
+  DEFAULT_INCIDENT_DRAFT,
+  HUB_STORAGE_KEY,
+  createDefaultHubState,
+  exportHubStateJson,
+  getCvPlaceholderWarnings,
+  importHubStateJson,
+  loadHubState,
+} from '../src/lib/storage';
 
 describe('storage and markdown builders', () => {
   beforeEach(() => {
+    if (!window.localStorage) {
+      const store = new Map<string, string>();
+      Object.defineProperty(window, 'localStorage', {
+        configurable: true,
+        value: {
+          getItem: (k: string) => store.get(k) ?? null,
+          setItem: (k: string, v: string) => store.set(k, String(v)),
+          removeItem: (k: string) => store.delete(k),
+          clear: () => store.clear(),
+        },
+      });
+    }
     window.localStorage.clear();
   });
 
@@ -30,5 +51,26 @@ describe('storage and markdown builders', () => {
     const gh = buildGithubProfileReadme(DEFAULT_CV_PROFILE, origin);
     expect(gh).toContain(`(${origin})`);
     expect(gh).toContain(`${origin}/demos/net-diag.html`);
+  });
+
+  it('exports/imports hub backup JSON safely and flags CV placeholder fields', () => {
+    const base = createDefaultHubState();
+    expect(base.palette).toBe('emerald');
+    base.palette = 'copper';
+    base.completedChecklistIds = ['chk-pg-run', 'chk-lg-run'];
+    const exported = exportHubStateJson(base);
+
+    const imported = importHubStateJson(exported);
+    expect(imported.ok).toBe(true);
+    if (imported.ok) {
+      expect(imported.state.palette).toBe('copper');
+      expect(imported.state.completedChecklistIds).toEqual(['chk-pg-run', 'chk-lg-run']);
+    }
+
+    const bad = importHubStateJson('{broken');
+    expect(bad.ok).toBe(false);
+
+    const warnings = getCvPlaceholderWarnings(DEFAULT_CV_PROFILE);
+    expect(warnings.length).toBeGreaterThanOrEqual(2);
   });
 });

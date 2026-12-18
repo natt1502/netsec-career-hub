@@ -3,4 +3,8 @@ dist/
 .wrangler/
 public/demos/
 public/apps/
+public/wasm/
+public/samples/
+crates/netsec-wasm/target/
+*.tsbuildinfo
 *.local

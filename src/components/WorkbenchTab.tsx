@@ -1,10 +1,15 @@
-import { Calculator, Check, Copy, Download, FileWarning } from 'lucide-react';
+import { Calculator, Check, Copy, Cpu, Download, FileWarning } from 'lucide-react';
 import { useState } from 'react';
 import { buildIncidentReportMarkdown } from '../lib/incidentMarkdown';
 import { allocateVlsmPlan, inspectIpv4Cidr } from '../lib/subnetMath';
-import type { IncidentDraft } from '../types/hub';
+import type { IncidentDraft, SamplePresetId, WorkbenchMode } from '../types/hub';
+import { FileAnalyzerPanel } from './FileAnalyzerPanel';
 
 interface WorkbenchTabProps {
+  mode: WorkbenchMode;
+  onChangeMode: (mode: WorkbenchMode) => void;
+  initialPreset?: SamplePresetId | null;
+  onPresetConsumed?: () => void;
   incidentDraft: IncidentDraft;
   onChangeIncidentDraft: (draft: IncidentDraft) => void;
 }
@@ -48,8 +53,14 @@ const INCIDENT_PRESETS: Array<{ label: string; draft: IncidentDraft }> = [
   },
 ];
 
-export function WorkbenchTab({ incidentDraft, onChangeIncidentDraft }: WorkbenchTabProps) {
-  const [mode, setMode] = useState<'vlsm' | 'incident'>('vlsm');
+export function WorkbenchTab({
+  mode,
+  onChangeMode,
+  initialPreset,
+  onPresetConsumed,
+  incidentDraft,
+  onChangeIncidentDraft,
+}: WorkbenchTabProps) {
   const [cidrInput, setCidrInput] = useState('192.168.10.0/24');
   const [specInput, setSpecInput] = useState('Nhan-Vien:60,Ky-Thuat:25,Quan-Tri:10,Camera:12');
   const [copiedMsg, setCopiedMsg] = useState<string | null>(null);
@@ -102,17 +113,30 @@ export function WorkbenchTab({ incidentDraft, onChangeIncidentDraft }: Workbench
         <div>
           <h2 className="text-lg font-bold">Xưởng Công Cụ Thực Chiến</h2>
           <p className="text-xs sm:text-sm" style={{ color: 'var(--muted)' }}>
-            Chạy 100% trên trình duyệt — tính subnet VLSM giải từng bước &amp; soạn Báo cáo Sự cố chuẩn doanh nghiệp.
+            Chạy 100% trên trình duyệt — soi file <code className="font-mono-tech">.pcap</code> / <code className="font-mono-tech">.log</code> bằng Rust WASM, chia IP VLSM &amp; soạn Báo cáo Sự cố.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => setMode('vlsm')}
+            onClick={() => onChangeMode('analyzer')}
             className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold"
             style={{
-              backgroundColor: mode === 'vlsm' ? '#1D4ED8' : 'var(--surface)',
-              borderColor: mode === 'vlsm' ? '#1D4ED8' : 'var(--border-strong)',
+              backgroundColor: mode === 'analyzer' ? 'var(--accent-solid)' : 'var(--surface)',
+              borderColor: mode === 'analyzer' ? 'var(--accent-solid)' : 'var(--border-strong)',
+              color: mode === 'analyzer' ? '#FFFFFF' : 'var(--fg)',
+            }}
+          >
+            <Cpu className="h-4 w-4" />
+            <span>Soi .pcap / .log (Rust WASM)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeMode('vlsm')}
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold"
+            style={{
+              backgroundColor: mode === 'vlsm' ? 'var(--accent-solid)' : 'var(--surface)',
+              borderColor: mode === 'vlsm' ? 'var(--accent-solid)' : 'var(--border-strong)',
               color: mode === 'vlsm' ? '#FFFFFF' : 'var(--fg)',
             }}
           >
@@ -121,11 +145,11 @@ export function WorkbenchTab({ incidentDraft, onChangeIncidentDraft }: Workbench
           </button>
           <button
             type="button"
-            onClick={() => setMode('incident')}
+            onClick={() => onChangeMode('incident')}
             className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold"
             style={{
-              backgroundColor: mode === 'incident' ? '#1D4ED8' : 'var(--surface)',
-              borderColor: mode === 'incident' ? '#1D4ED8' : 'var(--border-strong)',
+              backgroundColor: mode === 'incident' ? 'var(--accent-solid)' : 'var(--surface)',
+              borderColor: mode === 'incident' ? 'var(--accent-solid)' : 'var(--border-strong)',
               color: mode === 'incident' ? '#FFFFFF' : 'var(--fg)',
             }}
           >
@@ -135,7 +159,16 @@ export function WorkbenchTab({ incidentDraft, onChangeIncidentDraft }: Workbench
         </div>
       </div>
 
-      {mode === 'vlsm' ? (
+      {mode === 'analyzer' ? (
+        <FileAnalyzerPanel
+          initialPreset={initialPreset}
+          onPresetConsumed={onPresetConsumed}
+          onPushToIncident={(draft) => {
+            onChangeIncidentDraft(draft);
+            onChangeMode('incident');
+          }}
+        />
+      ) : mode === 'vlsm' ? (
         <div className="space-y-4">
           <section className="surface-card p-5 space-y-4">
             <div className="flex flex-wrap gap-2">
@@ -341,7 +374,7 @@ export function WorkbenchTab({ incidentDraft, onChangeIncidentDraft }: Workbench
                     type="button"
                     onClick={downloadMarkdown}
                     className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white"
-                    style={{ backgroundColor: '#1D4ED8' }}
+                    style={{ backgroundColor: 'var(--accent-solid)' }}
                   >
                     <Download className="h-3.5 w-3.5" />
                     <span>Tải file .md</span>

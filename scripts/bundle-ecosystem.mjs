@@ -41,6 +41,32 @@ function copyToolDemos() {
   return report;
 }
 
+function copyLiveSamples() {
+  const samplesOut = path.join(PUBLIC_DIR, 'samples');
+  ensureDir(samplesOut);
+
+  const sources = [
+    path.join(SCRATCH_ROOT, 'packet-guard', 'samples', '01_normal_web_dns.pcap'),
+    path.join(SCRATCH_ROOT, 'packet-guard', 'samples', '02_attack_portscan_arpspoof.pcap'),
+    path.join(SCRATCH_ROOT, 'packet-guard', 'samples', '03_cleartext_login_and_retransmit.pcap'),
+    path.join(SCRATCH_ROOT, 'log-guard', 'samples', '01_normal_web_traffic.log'),
+    path.join(SCRATCH_ROOT, 'log-guard', 'samples', '02_web_attack_sqli_xss_dirscan.log'),
+    path.join(SCRATCH_ROOT, 'log-guard', 'samples', '03_ssh_bruteforce_and_offhours.log'),
+  ];
+
+  const report = [];
+  for (const src of sources) {
+    if (!fs.existsSync(src)) {
+      throw new Error(`Missing sample file: ${src}`);
+    }
+    const name = path.basename(src);
+    const dest = path.join(samplesOut, name);
+    fs.copyFileSync(src, dest);
+    report.push({ target: `samples/${name}`, bytes: fs.statSync(dest).size });
+  }
+  return report;
+}
+
 function normalizeSubAppOutput(outDir, slug) {
   const indexPath = path.join(outDir, 'index.html');
   if (!fs.existsSync(indexPath)) {
@@ -127,10 +153,14 @@ function buildKnowledgeApps() {
 }
 
 const demoManifest = copyToolDemos();
+const sampleManifest = copyLiveSamples();
 const appManifest = buildKnowledgeApps();
 console.log('\n=== Ecosystem Bundle Complete ===');
 for (const d of demoManifest) {
   console.log(`- ${d.target}: ${(d.bytes / 1024).toFixed(1)} KB`);
+}
+for (const s of sampleManifest) {
+  console.log(`- ${s.target}: ${(s.bytes / 1024).toFixed(1)} KB`);
 }
 for (const a of appManifest) {
   console.log(`- ${a.target}: ${a.files} files, ${(a.bytes / 1024).toFixed(1)} KB`);

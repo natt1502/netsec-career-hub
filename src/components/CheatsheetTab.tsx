@@ -93,8 +93,8 @@ export function CheatsheetTab() {
                 onClick={() => setCategory(cat.id)}
                 className="min-h-[40px] cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold"
                 style={{
-                  backgroundColor: active ? '#1D4ED8' : 'var(--surface)',
-                  borderColor: active ? '#1D4ED8' : 'var(--border-strong)',
+                  backgroundColor: active ? 'var(--accent-solid)' : 'var(--surface)',
+                  borderColor: active ? 'var(--accent-solid)' : 'var(--border-strong)',
                   color: active ? '#FFFFFF' : 'var(--fg)',
                 }}
               >

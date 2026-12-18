@@ -1,12 +1,13 @@
-import { AlertTriangle, Check, CheckSquare, Copy, ExternalLink, RotateCcw, Square } from 'lucide-react';
+import { AlertTriangle, Check, CheckSquare, Copy, ExternalLink, FileWarning, RotateCcw, Square } from 'lucide-react';
 import { useState } from 'react';
 import { WORK_PLAYBOOKS } from '../data/playbooksData';
-import type { RoleTrack } from '../types/hub';
+import type { IncidentDraft, RoleTrack } from '../types/hub';
 
 interface PlaybooksTabProps {
   completedStepKeys: string[];
   onToggleStep: (stepKey: string) => void;
   onResetPlaybook: (playbookId: string) => void;
+  onCreateIncidentFromPlaybook: (draft: IncidentDraft) => void;
 }
 
 const ROLE_FILTERS: Array<{ id: RoleTrack; label: string }> = [
@@ -20,6 +21,7 @@ export function PlaybooksTab({
   completedStepKeys,
   onToggleStep,
   onResetPlaybook,
+  onCreateIncidentFromPlaybook,
 }: PlaybooksTabProps) {
   const [role, setRole] = useState<RoleTrack>('all');
   const filtered = WORK_PLAYBOOKS.filter((pb) => role === 'all' || pb.role === role);
@@ -54,8 +56,8 @@ export function PlaybooksTab({
                   onClick={() => setRole(f.id)}
                   className="min-h-[40px] cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold"
                   style={{
-                    backgroundColor: active ? '#1D4ED8' : 'var(--surface)',
-                    borderColor: active ? '#1D4ED8' : 'var(--border-strong)',
+                    backgroundColor: active ? 'var(--accent-solid)' : 'var(--surface)',
+                    borderColor: active ? 'var(--accent-solid)' : 'var(--border-strong)',
                     color: active ? '#FFFFFF' : 'var(--fg)',
                   }}
                 >
@@ -117,6 +119,36 @@ export function PlaybooksTab({
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onCreateIncidentFromPlaybook({
+                      ticketId: `INC-${new Date().getFullYear()}-${String(Math.floor(100 + Math.random() * 899))}`,
+                      title: activePlaybook.title,
+                      severity: activePlaybook.severityLabel.includes('P1')
+                        ? 'P1 - Nghiêm trọng'
+                        : activePlaybook.severityLabel.includes('P2')
+                          ? 'P2 - Cao'
+                          : 'P3 - Trung bình',
+                      reporter: `Playbook ${activePlaybook.linkedToolLabel}`,
+                      affectedSystem: 'Hệ thống đang xử lý theo Playbook',
+                      symptom: activePlaybook.symptom,
+                      evidenceSummary: activePlaybook.steps
+                        .map((s, idx) => `- Bước ${idx + 1}: ${s.title} (\`${s.command}\`)`)
+                        .join('\n'),
+                      containmentActions: activePlaybook.steps
+                        .map((s, idx) => `${idx + 1}. ${s.title}: \`${s.command}\``)
+                        .join('\n'),
+                      rootCause: 'Đang xác minh theo quy trình kiểm tra.',
+                      nextPrevention: activePlaybook.escalationCriteria,
+                    })
+                  }
+                  className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white"
+                  style={{ backgroundColor: 'var(--accent-solid)' }}
+                >
+                  <FileWarning className="h-3.5 w-3.5" />
+                  <span>Tạo Phiếu Sự Cố từ ca này</span>
+                </button>
                 <a
                   href={activePlaybook.linkedDemoPath}
                   target="_blank"

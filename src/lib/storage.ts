@@ -1,4 +1,4 @@
-import type { CvProfile, HubState, IncidentDraft } from '../types/hub';
+import type { CvProfile, HubState, IncidentDraft, PaletteId } from '../types/hub';
 
 export const HUB_STORAGE_KEY = 'netsec_career_hub_v1';
 
@@ -37,6 +37,7 @@ export function createDefaultHubState(): HubState {
   return {
     schemaVersion: 1,
     theme: 'light',
+    palette: 'emerald',
     completedChecklistIds: [],
     completedPlaybookStepKeys: [],
     masteredQuestionIds: [],
@@ -50,6 +51,80 @@ function asStringArray(value: unknown): string[] {
   return Array.from(new Set(value.filter((item): item is string => typeof item === 'string')));
 }
 
+export function sanitizeHubState(parsed: unknown): HubState {
+  const fallback = createDefaultHubState();
+  if (typeof parsed !== 'object' || parsed === null) return fallback;
+  const rec = parsed as Record<string, unknown>;
+
+  const rawCv = (typeof rec['cvProfile'] === 'object' && rec['cvProfile'] !== null
+    ? rec['cvProfile']
+    : {}) as Record<string, unknown>;
+  const rawInc = (typeof rec['incidentDraft'] === 'object' && rec['incidentDraft'] !== null
+    ? rec['incidentDraft']
+    : {}) as Record<string, unknown>;
+
+  const severityRaw = rawInc['severity'];
+  const validSeverity =
+    severityRaw === 'P1 - Nghiêm trọng' || severityRaw === 'P2 - Cao' || severityRaw === 'P3 - Trung bình'
+      ? severityRaw
+      : fallback.incidentDraft.severity;
+
+  const rawPalette = rec['palette'];
+  const validPalette: PaletteId =
+    rawPalette === 'emerald' || rawPalette === 'copper' || rawPalette === 'teal' || rawPalette === 'cobalt'
+      ? rawPalette
+      : fallback.palette;
+
+  return {
+    schemaVersion: 1,
+    theme: rec['theme'] === 'dark' ? 'dark' : 'light',
+    palette: validPalette,
+    completedChecklistIds: asStringArray(rec['completedChecklistIds']),
+    completedPlaybookStepKeys: asStringArray(rec['completedPlaybookStepKeys']),
+    masteredQuestionIds: asStringArray(rec['masteredQuestionIds']),
+    cvProfile: {
+      fullName: typeof rawCv['fullName'] === 'string' ? rawCv['fullName'] : fallback.cvProfile.fullName,
+      headlineVi: typeof rawCv['headlineVi'] === 'string' ? rawCv['headlineVi'] : fallback.cvProfile.headlineVi,
+      headlineEn: typeof rawCv['headlineEn'] === 'string' ? rawCv['headlineEn'] : fallback.cvProfile.headlineEn,
+      location: typeof rawCv['location'] === 'string' ? rawCv['location'] : fallback.cvProfile.location,
+      emailPlaceholder:
+        typeof rawCv['emailPlaceholder'] === 'string' ? rawCv['emailPlaceholder'] : fallback.cvProfile.emailPlaceholder,
+      githubHandle: typeof rawCv['githubHandle'] === 'string' ? rawCv['githubHandle'] : fallback.cvProfile.githubHandle,
+      linkedinHandle: typeof rawCv['linkedinHandle'] === 'string' ? rawCv['linkedinHandle'] : fallback.cvProfile.linkedinHandle,
+      universityLineVi:
+        typeof rawCv['universityLineVi'] === 'string' ? rawCv['universityLineVi'] : fallback.cvProfile.universityLineVi,
+      universityLineEn:
+        typeof rawCv['universityLineEn'] === 'string' ? rawCv['universityLineEn'] : fallback.cvProfile.universityLineEn,
+      summaryVi: typeof rawCv['summaryVi'] === 'string' ? rawCv['summaryVi'] : fallback.cvProfile.summaryVi,
+      summaryEn: typeof rawCv['summaryEn'] === 'string' ? rawCv['summaryEn'] : fallback.cvProfile.summaryEn,
+    },
+    incidentDraft: {
+      ticketId: typeof rawInc['ticketId'] === 'string' ? rawInc['ticketId'] : fallback.incidentDraft.ticketId,
+      title: typeof rawInc['title'] === 'string' ? rawInc['title'] : fallback.incidentDraft.title,
+      severity: validSeverity,
+      reporter: typeof rawInc['reporter'] === 'string' ? rawInc['reporter'] : fallback.incidentDraft.reporter,
+      affectedSystem:
+        typeof rawInc['affectedSystem'] === 'string'
+          ? rawInc['affectedSystem']
+          : fallback.incidentDraft.affectedSystem,
+      symptom: typeof rawInc['symptom'] === 'string' ? rawInc['symptom'] : fallback.incidentDraft.symptom,
+      evidenceSummary:
+        typeof rawInc['evidenceSummary'] === 'string'
+          ? rawInc['evidenceSummary']
+          : fallback.incidentDraft.evidenceSummary,
+      containmentActions:
+        typeof rawInc['containmentActions'] === 'string'
+          ? rawInc['containmentActions']
+          : fallback.incidentDraft.containmentActions,
+      rootCause: typeof rawInc['rootCause'] === 'string' ? rawInc['rootCause'] : fallback.incidentDraft.rootCause,
+      nextPrevention:
+        typeof rawInc['nextPrevention'] === 'string'
+          ? rawInc['nextPrevention']
+          : fallback.incidentDraft.nextPrevention,
+    },
+  };
+}
+
 export function loadHubState(): HubState {
   const fallback = createDefaultHubState();
   if (typeof window === 'undefined') return fallback;
@@ -57,72 +132,45 @@ export function loadHubState(): HubState {
     const raw = window.localStorage.getItem(HUB_STORAGE_KEY);
     if (!raw) return fallback;
     const parsed: unknown = JSON.parse(raw);
-    if (typeof parsed !== 'object' || parsed === null) return fallback;
-    const rec = parsed as Record<string, unknown>;
-
-    const rawCv = (typeof rec['cvProfile'] === 'object' && rec['cvProfile'] !== null
-      ? rec['cvProfile']
-      : {}) as Record<string, unknown>;
-    const rawInc = (typeof rec['incidentDraft'] === 'object' && rec['incidentDraft'] !== null
-      ? rec['incidentDraft']
-      : {}) as Record<string, unknown>;
-
-    const severityRaw = rawInc['severity'];
-    const validSeverity =
-      severityRaw === 'P1 - Nghiêm trọng' || severityRaw === 'P2 - Cao' || severityRaw === 'P3 - Trung bình'
-        ? severityRaw
-        : fallback.incidentDraft.severity;
-
-    return {
-      schemaVersion: 1,
-      theme: rec['theme'] === 'dark' ? 'dark' : 'light',
-      completedChecklistIds: asStringArray(rec['completedChecklistIds']),
-      completedPlaybookStepKeys: asStringArray(rec['completedPlaybookStepKeys']),
-      masteredQuestionIds: asStringArray(rec['masteredQuestionIds']),
-      cvProfile: {
-        fullName: typeof rawCv['fullName'] === 'string' ? rawCv['fullName'] : fallback.cvProfile.fullName,
-        headlineVi: typeof rawCv['headlineVi'] === 'string' ? rawCv['headlineVi'] : fallback.cvProfile.headlineVi,
-        headlineEn: typeof rawCv['headlineEn'] === 'string' ? rawCv['headlineEn'] : fallback.cvProfile.headlineEn,
-        location: typeof rawCv['location'] === 'string' ? rawCv['location'] : fallback.cvProfile.location,
-        emailPlaceholder:
-          typeof rawCv['emailPlaceholder'] === 'string' ? rawCv['emailPlaceholder'] : fallback.cvProfile.emailPlaceholder,
-        githubHandle: typeof rawCv['githubHandle'] === 'string' ? rawCv['githubHandle'] : fallback.cvProfile.githubHandle,
-        linkedinHandle: typeof rawCv['linkedinHandle'] === 'string' ? rawCv['linkedinHandle'] : fallback.cvProfile.linkedinHandle,
-        universityLineVi:
-          typeof rawCv['universityLineVi'] === 'string' ? rawCv['universityLineVi'] : fallback.cvProfile.universityLineVi,
-        universityLineEn:
-          typeof rawCv['universityLineEn'] === 'string' ? rawCv['universityLineEn'] : fallback.cvProfile.universityLineEn,
-        summaryVi: typeof rawCv['summaryVi'] === 'string' ? rawCv['summaryVi'] : fallback.cvProfile.summaryVi,
-        summaryEn: typeof rawCv['summaryEn'] === 'string' ? rawCv['summaryEn'] : fallback.cvProfile.summaryEn,
-      },
-      incidentDraft: {
-        ticketId: typeof rawInc['ticketId'] === 'string' ? rawInc['ticketId'] : fallback.incidentDraft.ticketId,
-        title: typeof rawInc['title'] === 'string' ? rawInc['title'] : fallback.incidentDraft.title,
-        severity: validSeverity,
-        reporter: typeof rawInc['reporter'] === 'string' ? rawInc['reporter'] : fallback.incidentDraft.reporter,
-        affectedSystem:
-          typeof rawInc['affectedSystem'] === 'string'
-            ? rawInc['affectedSystem']
-            : fallback.incidentDraft.affectedSystem,
-        symptom: typeof rawInc['symptom'] === 'string' ? rawInc['symptom'] : fallback.incidentDraft.symptom,
-        evidenceSummary:
-          typeof rawInc['evidenceSummary'] === 'string'
-            ? rawInc['evidenceSummary']
-            : fallback.incidentDraft.evidenceSummary,
-        containmentActions:
-          typeof rawInc['containmentActions'] === 'string'
-            ? rawInc['containmentActions']
-            : fallback.incidentDraft.containmentActions,
-        rootCause: typeof rawInc['rootCause'] === 'string' ? rawInc['rootCause'] : fallback.incidentDraft.rootCause,
-        nextPrevention:
-          typeof rawInc['nextPrevention'] === 'string'
-            ? rawInc['nextPrevention']
-            : fallback.incidentDraft.nextPrevention,
-      },
-    };
+    return sanitizeHubState(parsed);
   } catch {
     return fallback;
   }
+}
+
+export function exportHubStateJson(state: HubState): string {
+  return JSON.stringify(state, null, 2);
+}
+
+export function importHubStateJson(
+  rawJson: string,
+): { ok: true; state: HubState } | { ok: false; error: string } {
+  try {
+    const parsed: unknown = JSON.parse(rawJson);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      return { ok: false, error: 'File JSON không đúng định dạng sao lưu của NetSec Career Hub.' };
+    }
+    return { ok: true, state: sanitizeHubState(parsed) };
+  } catch {
+    return { ok: false, error: 'Không đọc được nội dung JSON (file có thể bị hỏng hoặc sai định dạng).' };
+  }
+}
+
+export function getCvPlaceholderWarnings(profile: CvProfile): string[] {
+  const warnings: string[] = [];
+  if (!profile.fullName.trim()) {
+    warnings.push('Chưa nhập Họ và tên.');
+  }
+  if (!profile.emailPlaceholder.trim() || profile.emailPlaceholder.includes('example.com')) {
+    warnings.push('Email đang dùng địa chỉ mẫu (example.com).');
+  }
+  if (!profile.githubHandle.trim() || profile.githubHandle.includes('your-username')) {
+    warnings.push('GitHub đang dùng đường dẫn mẫu (your-username).');
+  }
+  if (profile.linkedinHandle.includes('your-username')) {
+    warnings.push('LinkedIn đang dùng đường dẫn mẫu (your-username).');
+  }
+  return warnings;
 }
 
 export function saveHubState(state: HubState): void {

@@ -1,6 +1,7 @@
-import { Check, Copy, ExternalLink, Printer } from 'lucide-react';
+import { AlertTriangle, Check, Copy, ExternalLink, Printer } from 'lucide-react';
 import { useState } from 'react';
 import { buildCvMarkdown, buildGithubProfileReadme, buildLiveUrls } from '../lib/cvTemplates';
+import { getCvPlaceholderWarnings } from '../lib/storage';
 import type { CvProfile } from '../types/hub';
 
 interface CvTabProps {
@@ -16,6 +17,7 @@ export function CvTab({ profile, onChangeProfile }: CvTabProps) {
   const urls = buildLiveUrls(origin);
   const cvMd = buildCvMarkdown(profile, origin, lang);
   const githubMd = buildGithubProfileReadme(profile, origin);
+  const placeholderWarnings = getCvPlaceholderWarnings(profile);
 
   const copyBlock = (key: string, text: string) => {
     void navigator.clipboard?.writeText(text);
@@ -39,8 +41,8 @@ export function CvTab({ profile, onChangeProfile }: CvTabProps) {
               onClick={() => setLang('vi')}
               className="min-h-[42px] cursor-pointer rounded-lg border px-3.5 py-2 text-xs font-semibold"
               style={{
-                backgroundColor: lang === 'vi' ? '#1D4ED8' : 'var(--surface)',
-                borderColor: lang === 'vi' ? '#1D4ED8' : 'var(--border-strong)',
+                backgroundColor: lang === 'vi' ? 'var(--accent-solid)' : 'var(--surface)',
+                borderColor: lang === 'vi' ? 'var(--accent-solid)' : 'var(--border-strong)',
                 color: lang === 'vi' ? '#FFFFFF' : 'var(--fg)',
               }}
             >
@@ -51,8 +53,8 @@ export function CvTab({ profile, onChangeProfile }: CvTabProps) {
               onClick={() => setLang('en')}
               className="min-h-[42px] cursor-pointer rounded-lg border px-3.5 py-2 text-xs font-semibold"
               style={{
-                backgroundColor: lang === 'en' ? '#1D4ED8' : 'var(--surface)',
-                borderColor: lang === 'en' ? '#1D4ED8' : 'var(--border-strong)',
+                backgroundColor: lang === 'en' ? 'var(--accent-solid)' : 'var(--surface)',
+                borderColor: lang === 'en' ? 'var(--accent-solid)' : 'var(--border-strong)',
                 color: lang === 'en' ? '#FFFFFF' : 'var(--fg)',
               }}
             >
@@ -62,7 +64,7 @@ export function CvTab({ profile, onChangeProfile }: CvTabProps) {
               type="button"
               onClick={() => window.print()}
               className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white"
-              style={{ backgroundColor: '#1D4ED8' }}
+              style={{ backgroundColor: 'var(--accent-solid)' }}
             >
               <Printer className="h-4 w-4" />
               <span>In / Lưu CV PDF</span>
@@ -92,6 +94,19 @@ export function CvTab({ profile, onChangeProfile }: CvTabProps) {
             </label>
           ))}
         </div>
+
+        {placeholderWarnings.length > 0 && (
+          <div
+            className="flex items-start gap-2.5 rounded-xl border p-3.5 text-xs"
+            style={{ backgroundColor: 'var(--warn-bg)', borderColor: 'var(--warn-border)', color: 'var(--warn-fg)' }}
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <div>
+              <div className="font-bold">Nhắc nhẹ trước khi xuất CV PDF:</div>
+              <div>{placeholderWarnings.join(' ')}</div>
+            </div>
+          </div>
+        )}
       </div>
 
       <article className="surface-card print-only-sheet p-6 sm:p-8 space-y-5">
