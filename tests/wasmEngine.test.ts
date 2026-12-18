@@ -25,7 +25,7 @@ const nodePath = nodeProc.getBuiltinModule('node:path');
 
 const ROOT = nodeProc.cwd();
 const WASM_PATH = nodePath.join(ROOT, 'public', 'wasm', 'netsec_wasm.wasm');
-const SAMPLES_DIR = nodePath.join(ROOT, 'public', 'samples');
+const SAMPLES_DIR = nodePath.join(ROOT, 'crates', 'netsec-wasm', 'fixtures');
 
 describe('Rust WebAssembly engine (netsec_wasm.wasm)', () => {
   it('analyzes real PCAP samples accurately', async () => {

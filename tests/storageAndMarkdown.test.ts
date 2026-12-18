@@ -47,10 +47,12 @@ describe('storage and markdown builders', () => {
     expect(cvVi).toContain(`${origin}/demos/packet-guard.html`);
     expect(cvVi).toContain(`${origin}/demos/log-guard.html`);
     expect(cvVi).toContain(`${origin}/demos/net-diag.html`);
+    expect(cvVi).toContain('https://github.com/natt1502/packet-guard');
 
     const gh = buildGithubProfileReadme(DEFAULT_CV_PROFILE, origin);
     expect(gh).toContain(`(${origin})`);
     expect(gh).toContain(`${origin}/demos/net-diag.html`);
+    expect(gh).toContain('https://github.com/natt1502/netsec-career-hub');
   });
 
   it('exports/imports hub backup JSON safely and flags CV placeholder fields', () => {

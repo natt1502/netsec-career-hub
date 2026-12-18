@@ -14,7 +14,7 @@ export function CvTab({ profile, onChangeProfile }: CvTabProps) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://netsec-career-hub.pages.dev';
-  const urls = buildLiveUrls(origin);
+  const urls = buildLiveUrls(origin, profile.githubHandle.includes('your-username') ? 'https://github.com/natt1502' : (profile.githubHandle.startsWith('http') ? profile.githubHandle : `https://${profile.githubHandle}`));
   const cvMd = buildCvMarkdown(profile, origin, lang);
   const githubMd = buildGithubProfileReadme(profile, origin);
   const placeholderWarnings = getCvPlaceholderWarnings(profile);
@@ -148,6 +148,10 @@ export function CvTab({ profile, onChangeProfile }: CvTabProps) {
                   <span>Live Demo</span>
                   <ExternalLink className="h-3 w-3 no-print" />
                 </a>
+                <a href={urls.packetGuardRepo} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold" style={{ color: 'var(--accent)' }}>
+                  <span>GitHub</span>
+                  <ExternalLink className="h-3 w-3 no-print" />
+                </a>
               </div>
               <p className="text-xs" style={{ color: 'var(--muted)' }}>
                 {lang === 'vi'
@@ -162,6 +166,10 @@ export function CvTab({ profile, onChangeProfile }: CvTabProps) {
                   <span>Live Demo</span>
                   <ExternalLink className="h-3 w-3 no-print" />
                 </a>
+                <a href={urls.logGuardRepo} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold" style={{ color: 'var(--accent)' }}>
+                  <span>GitHub</span>
+                  <ExternalLink className="h-3 w-3 no-print" />
+                </a>
               </div>
               <p className="text-xs" style={{ color: 'var(--muted)' }}>
                 {lang === 'vi'
@@ -174,6 +182,10 @@ export function CvTab({ profile, onChangeProfile }: CvTabProps) {
                 <span>NetDiag — {lang === 'vi' ? 'Chẩn đoán mạng L1–L7 & Máy tính VLSM' : 'L1–L7 Network Triage & VLSM Suite'}</span>
                 <a href={urls.netDiagDemo} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold" style={{ color: 'var(--accent)' }}>
                   <span>Live Demo</span>
+                  <ExternalLink className="h-3 w-3 no-print" />
+                </a>
+                <a href={urls.netDiagRepo} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold" style={{ color: 'var(--accent)' }}>
+                  <span>GitHub</span>
                   <ExternalLink className="h-3 w-3 no-print" />
                 </a>
               </div>

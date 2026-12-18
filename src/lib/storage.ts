@@ -8,7 +8,7 @@ export const DEFAULT_CV_PROFILE: CvProfile = {
   headlineEn: 'Computer Networks Student · SOC Tier 1 / Network & IT Support Intern',
   location: 'TP. Hồ Chí Minh, Việt Nam',
   emailPlaceholder: 'email-cua-ban@example.com',
-  githubHandle: 'github.com/your-username',
+  githubHandle: 'github.com/natt1502',
   linkedinHandle: 'linkedin.com/in/your-username',
   universityLineVi: 'Đại học Văn Lang (VLU) — Chuyên ngành Mạng máy tính & Truyền thông dữ liệu',
   universityLineEn: 'Van Lang University (VLU) — B.Eng. in Computer Networks & Data Communications',

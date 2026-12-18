@@ -138,19 +138,19 @@ mod tests {
 
     #[test]
     fn test_real_pcap_samples_match_packet_guard() {
-        let normal = include_bytes!("../../../../packet-guard/samples/01_normal_web_dns.pcap");
+        let normal = include_bytes!("../fixtures/01_normal_web_dns.pcap");
         let rep1 = pcap::analyze_pcap(normal, "01_normal_web_dns.pcap").expect("normal pcap");
         assert_eq!(rep1.status, "CLEAN");
         assert!(rep1.alerts.is_empty());
 
-        let attack = include_bytes!("../../../../packet-guard/samples/02_attack_portscan_arpspoof.pcap");
+        let attack = include_bytes!("../fixtures/02_attack_portscan_arpspoof.pcap");
         let rep2 = pcap::analyze_pcap(attack, "02_attack_portscan_arpspoof.pcap").expect("attack pcap");
         assert_eq!(rep2.status, "CRITICAL");
         let rules2: Vec<&str> = rep2.alerts.iter().map(|a| a.rule.as_str()).collect();
         assert!(rules2.contains(&"PORT_SCAN"), "missing PORT_SCAN: {rules2:?}");
         assert!(rules2.contains(&"ARP_SPOOF"), "missing ARP_SPOOF: {rules2:?}");
 
-        let clear = include_bytes!("../../../../packet-guard/samples/03_cleartext_login_and_retransmit.pcap");
+        let clear = include_bytes!("../fixtures/03_cleartext_login_and_retransmit.pcap");
         let rep3 = pcap::analyze_pcap(clear, "03_cleartext_login_and_retransmit.pcap").expect("cleartext pcap");
         let rules3: Vec<&str> = rep3.alerts.iter().map(|a| a.rule.as_str()).collect();
         assert!(rules3.contains(&"HTTP_CLEARTEXT"), "missing HTTP_CLEARTEXT: {rules3:?}");
@@ -159,19 +159,19 @@ mod tests {
 
     #[test]
     fn test_real_log_samples_match_log_guard() {
-        let normal = include_bytes!("../../../../log-guard/samples/01_normal_web_traffic.log");
+        let normal = include_bytes!("../fixtures/01_normal_web_traffic.log");
         let rep1 = log_forensics::analyze_log(normal, 2026, "01_normal_web_traffic.log").expect("normal log");
         assert_eq!(rep1.status, "CLEAN");
         assert!(rep1.alerts.is_empty());
 
-        let web_atk = include_bytes!("../../../../log-guard/samples/02_web_attack_sqli_xss_dirscan.log");
+        let web_atk = include_bytes!("../fixtures/02_web_attack_sqli_xss_dirscan.log");
         let rep2 = log_forensics::analyze_log(web_atk, 2026, "02_web_attack_sqli_xss_dirscan.log").expect("web log");
         let rules2: Vec<&str> = rep2.alerts.iter().map(|a| a.rule.as_str()).collect();
         assert!(rules2.contains(&"WEB_ATTACK_SIGNATURE"), "missing WEB_ATTACK_SIGNATURE: {rules2:?}");
         assert!(rules2.contains(&"DIR_SCAN_404"), "missing DIR_SCAN_404: {rules2:?}");
         assert!(rules2.contains(&"WEB_LOGIN_BRUTE_FORCE"), "missing WEB_LOGIN_BRUTE_FORCE: {rules2:?}");
 
-        let ssh_atk = include_bytes!("../../../../log-guard/samples/03_ssh_bruteforce_and_offhours.log");
+        let ssh_atk = include_bytes!("../fixtures/03_ssh_bruteforce_and_offhours.log");
         let rep3 = log_forensics::analyze_log(ssh_atk, 2026, "03_ssh_bruteforce_and_offhours.log").expect("ssh log");
         let rules3: Vec<&str> = rep3.alerts.iter().map(|a| a.rule.as_str()).collect();
         assert!(rules3.contains(&"SSH_BRUTE_FORCE"), "missing SSH_BRUTE_FORCE: {rules3:?}");
